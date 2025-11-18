@@ -1,0 +1,207 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student Dashboard — StudFind</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: Inter, system-ui;
+            background: #f6f7f8;
+            color: #13384a
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background: #fff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05)
+        }
+        
+        .brand {
+            font-weight: 800
+        }
+        
+        .container {
+            padding: 24px;
+            max-width: 1000px;
+            margin: auto
+        }
+        
+        .card {
+            background: #fff;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 6px 18px rgba(19, 56, 74, 0.03);
+            margin-bottom: 16px
+        }
+        
+        .btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer
+        }
+        
+        .btn-primary {
+            background: linear-gradient(180deg, #2f80ed, #2368c8);
+            color: #fff
+        }
+        
+        .job {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #eef3f6;
+            margin-bottom: 10px
+        }
+        
+        small {
+            color: #8b9aa3
+        }
+        
+        .salary {
+            display: block;
+            font-weight: 600;
+            margin-top: 6px;
+            color: #2b6cb0
+        }
+        /* salary style */
+        
+        .meta-row {
+            color: #9aa9b6;
+            margin-top: 6px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="brand">STUDFIND — Student</div>
+        <div><button class="btn" onclick="logout()">Logout</button></div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div id="welcome"></div>
+        </div>
+
+        <div class="card">
+            <h3>Available Jobs</h3>
+            <div id="jobs"></div>
+        </div>
+
+        <div class="card" id="view-job" style="display:none;">
+            <h3>Job Details</h3>
+            <div id="job-detail"></div>
+            <button class="btn btn-primary" id="apply-btn">Apply</button>
+        </div>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem('studfind_user') || 'null');
+        if (!user || user.type !== 'student') {
+            location.href = 'student_login.html';
+        }
+        document.getElementById('welcome').innerHTML = `<strong>Welcome, ${escape(user.name)}</strong><div style="color:#9aa9b6">Email: ${escape(user.email)}</div>`;
+
+        /**
+         * Load jobs and show salary in the list.
+         * Assumes each job object may include a `salary` property (string).
+         */
+        async function loadJobs() {
+            try {
+                const res = await fetch('api.php?action=get_jobs');
+                const data = await res.json();
+                const container = document.getElementById('jobs');
+                container.innerHTML = '';
+                if (!data.success || !Array.isArray(data.jobs) || data.jobs.length === 0) {
+                    container.textContent = 'No jobs found';
+                    return;
+                }
+                data.jobs.reverse().forEach(j => {
+                    const el = document.createElement('div');
+                    el.className = 'job';
+                    // fallback for salary if missing
+                    const salaryText = j.salary ? escape(j.salary) : 'Not specified';
+                    el.innerHTML = `
+        <div>
+          <strong>${escape(j.title)}</strong>
+          <div class="meta-row">${escape(j.company)} • ${escape(j.location||'Remote')}</div>
+          <span class="salary">${salaryText}</span>
+        </div>
+        <div><button onclick="view(${j.id})" class="btn">View</button></div>`;
+                    container.appendChild(el);
+                });
+            } catch (err) {
+                console.error(err);
+                document.getElementById('jobs').textContent = 'Error loading jobs';
+            }
+        }
+
+        function escape(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[m]));
+        }
+
+        let currentJob = null;
+
+        function view(id) {
+            currentJob = id;
+            localStorage.setItem('studfind_view_job', id);
+            fetch('api.php?action=get_job&id=' + id).then(r => r.json()).then(d => {
+                if (!d.success) return alert('Job not found');
+                const job = d.job || {};
+                const salaryText = job.salary ? escape(job.salary) : 'Not specified';
+                document.getElementById('job-detail').innerHTML = `
+      <h4>${escape(job.title)}</h4>
+      <p>${escape(job.description||'No description')}</p>
+      <div class="meta-row">${escape(job.company)} • ${escape(job.location||'Remote')}</div>
+      <div style="margin-top:8px"><strong>Salary:</strong> <span class="salary">${salaryText}</span></div>
+    `;
+                document.getElementById('view-job').style.display = 'block';
+            }).catch(e => {
+                console.error(e);
+                alert('Failed to load job details');
+            });
+        }
+
+        document.getElementById('apply-btn').addEventListener('click', async() => {
+            if (!currentJob) return alert('No job selected');
+            const payload = {
+                job_id: currentJob,
+                student_id: user.id
+            };
+            const res = await fetch('api.php?action=apply', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            alert(data.message || (data.success ? 'Applied' : 'Failed'));
+        });
+
+        function logout() {
+            localStorage.removeItem('studfind_user');
+            location.href = 'index.html'
+        }
+
+        loadJobs();
+    </script>
+</body>
+
+</html>

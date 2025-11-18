@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Signup — StudFind</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* use similar compact styles as your login card */
+:root{--bg:#f6f7f8;--card-bg:#fff;--muted:#9aa9b6;--navy:#13384a;--blue:#2f80ed;--input-border:#e6ecf0;--radius:10px;}
+body{margin:0;font-family:Inter,system-ui;display:flex;align-items:center;justify-content:center;height:100vh;background:linear-gradient(#fbfcfd,#f6f7f8);color:var(--navy)}
+.card{width:min(420px,96%);background:var(--card-bg);padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(19,56,74,0.06)}
+h1{font-family:Montserrat;font-size:22px;margin:0 0 8px}
+label{display:block;font-weight:600;margin:10px 0 6px}
+input,select{width:100%;padding:10px;border:1px solid var(--input-border);border-radius:10px;background:#fff;outline:none}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(180deg,var(--blue),#2368c8);color:#fff;font-weight:700;margin-top:12px}
+.small{font-size:13px;color:var(--muted);margin-top:8px}
+.error{color:#b00020;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand" style="font-weight:800;font-size:20px;margin-bottom:6px">STUDFIND</div>
+  <h1>Create Student Account</h1>
+  <form id="signup">
+    <label>Full name<input id="name" required></label>
+    <label>Email<input id="email" type="email" required></label>
+    <label>Password<input id="password" type="password" required minlength="6"></label>
+    <label>Date of birth<input id="dob" type="date" required></label>
+    <div class="error" id="err"></div>
+    <button type="submit">Sign up</button>
+    <div class="small">By signing up you agree to terms. If 17–25 age check fails account won't be created.</div>
+    <div style="margin-top:10px;font-size:14px">Already have account? <a href="student_login.html">Login</a></div>
+  </form>
+</div>
+
+<script>
+document.getElementById('signup').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const pass = document.getElementById('password').value;
+  const dob = document.getElementById('dob').value;
+  const err = document.getElementById('err'); err.textContent='';
+
+  if(!dob){ err.textContent='Please enter date of birth.'; return; }
+  const age = calcAge(dob);
+  if(age < 17 || age > 25){ err.textContent = 'Only students aged 17–25 can sign up. Your age: ' + age; return; }
+
+  const res = await fetch('api.php?action=register_student', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name,email,password:pass,dob})
+  });
+  const data = await res.json();
+  if(!data.success) { err.textContent = data.message || 'Failed'; return; }
+  // auto login
+  localStorage.setItem('studfind_user', JSON.stringify({id:data.user.id,type:'student',name:data.user.name,email:data.user.email}));
+  location.href = 'student_dashboard.html';
+});
+
+function calcAge(dob){
+  // dob in YYYY-MM-DD
+  const [y,m,d]=dob.split('-').map(Number);
+  const today = new Date();
+  let age = today.getFullYear() - y;
+  const mDiff = today.getMonth() + 1 - m;
+  if(mDiff < 0 || (mDiff === 0 && today.getDate() < d)) age--;
+  return age;
+}
+</script>
+</body></html>

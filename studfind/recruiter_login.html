@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport"content="width=device-width,initial-scale=1">
+<title>Recruiter Login — StudFind</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* reuse login card style */
+:root{--card-bg:#fff;--navy:#13384a;--blue:#2f80ed;--input-border:#e6ecf0}
+body{margin:0;font-family:Inter,system-ui;background:linear-gradient(#fbfcfd,#f6f7f8);display:flex;align-items:center;justify-content:center;height:100vh;color:var(--navy)}
+.card{width:min(420px,96%);background:var(--card-bg);padding:40px;border-radius:14px;box-shadow:0 10px 30px rgba(19,56,74,0.06)}
+.brand{font-weight:800;font-size:24px;margin-bottom:8px}
+label{display:block;margin-top:8px;font-weight:600}
+input{width:100%;padding:10px;border:1px solid var(--input-border);border-radius:10px}
+button{margin-top:12px;width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(180deg,var(--blue),#2368c8);color:#fff;font-weight:700}
+.small{font-size:13px;color:#9aa9b6;margin-top:8px}
+</style>
+</head><body>
+<div class="card">
+  <div class="brand">STUDFIND</div>
+  <h2>Recruiter Login</h2>
+  <form id="login">
+    <label>Email<input id="email" type="email" required></label>
+    <label>Password<input id="password" type="password" required></label>
+    <button type="submit">Log in</button>
+    <div class="small">No account? <a href="recruiter_signup.html">Create one</a></div>
+  </form>
+</div>
+<script>
+document.getElementById('login').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const res = await fetch('api.php?action=login_recruiter', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email:document.getElementById('email').value, password:document.getElementById('password').value})
+  });
+  const data = await res.json();
+  if(!data.success){ alert(data.message||'Login failed'); return; }
+  localStorage.setItem('studfind_user', JSON.stringify({id:data.user.id,type:'recruiter',name:data.user.company,email:data.user.email}));
+  location.href = 'recruiter_dashboard.html';
+});
+</script>
+</body></html>

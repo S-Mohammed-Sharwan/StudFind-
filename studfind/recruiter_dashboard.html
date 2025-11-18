@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport"content="width=device-width,initial-scale=1">
+<title>Recruiter Dashboard — StudFind</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui;background:#f6f7f8;color:#13384a}
+.header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;background:#fff;border-bottom:1px solid rgba(0,0,0,0.05)}
+.container{padding:24px;max-width:1000px;margin:auto}
+.card{background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(19,56,74,0.03);margin-bottom:16px}
+.btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+.btn-primary{background:linear-gradient(180deg,#2f80ed,#2368c8);color:#fff}
+.job{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;border:1px solid #eef3f6;margin-bottom:10px}
+label{display:block;margin-top:8px;font-weight:600}
+input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #eef3f6}
+</style>
+</head><body>
+<div class="header"><div class="brand">STUDFIND — Recruiter</div><div><button onclick="logout()" class="btn">Logout</button></div></div>
+<div class="container">
+  <div class="card">
+    <h3>Post a job</h3>
+    <form id="jobForm">
+      <label>Title<input id="title" required></label>
+      <label>Location<input id="location"></label>
+      <label>Salary / Stipend<input id="salary"></label>
+      <label>Description<textarea id="description"></textarea></label>
+      <button type="submit" class="btn btn-primary">Post Job</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Your Jobs</h3>
+    <div id="jobs"></div>
+  </div>
+
+  <div class="card">
+    <h3>Company settings</h3>
+    <form id="settings">
+      <label>Company name<input id="company"></label>
+      <label>Website<input id="website"></label>
+      <label>Location<input id="compLocation"></label>
+      <button type="submit" class="btn">Update</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem('studfind_user')||'null');
+if(!user || user.type !== 'recruiter') location.href = 'recruiter_login.html';
+document.querySelector('#settings #company').value = user.name || '';
+
+async function loadJobs(){
+  const res = await fetch('api.php?action=get_jobs&by_recruiter='+user.id);
+  const data = await res.json();
+  const container = document.getElementById('jobs'); container.innerHTML='';
+  if(!data.success) { container.textContent='No jobs'; return; }
+  data.jobs.reverse().forEach(j=>{
+    const el = document.createElement('div'); el.className='job';
+    el.innerHTML = `<div><strong>${escape(j.title)}</strong><div style="color:#9aa9b6">${escape(j.location||'Remote')} • ${escape(j.salary||'')}</div></div>
+      <div><button onclick="viewApps(${j.id})" class="btn">Applications</button> <button onclick="deleteJob(${j.id})" class="btn">Delete</button></div>`;
+    container.appendChild(el);
+  });
+}
+
+function escape(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+document.getElementById('jobForm').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const payload = {
+    title:document.getElementById('title').value.trim(),
+    location:document.getElementById('location').value.trim(),
+    salary:document.getElementById('salary').value.trim(),
+    description:document.getElementById('description').value.trim(),
+    recruiter_id: user.id
+  };
+  const res = await fetch('api.php?action=post_job', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data = await res.json();
+  alert(data.message || (data.success ? 'Posted' : 'Failed'));
+  loadJobs();
+  document.getElementById('jobForm').reset();
+});
+
+document.getElementById('settings').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const payload = {company:document.getElementById('company').value.trim(), website:document.getElementById('website').value.trim(), location:document.getElementById('compLocation').value.trim(), recruiter_id:user.id};
+  const res = await fetch('api.php?action=update_recruiter', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const data = await res.json();
+  alert(data.message || (data.success ? 'Updated' : 'Failed'));
+  if(data.success){ user.name = payload.company; localStorage.setItem('studfind_user', JSON.stringify(user)); }
+});
+
+async function viewApps(jobId){
+  const res = await fetch('api.php?action=get_applications&job_id='+jobId);
+  const d = await res.json();
+  if(!d.success) return alert('No applications');
+  let html = 'Applications:\\n';
+  d.apps.forEach(a => html += `${a.student_name} (${a.student_email}) — ${a.applied_at}\\n`);
+  alert(html);
+}
+
+async function deleteJob(id){
+  if(!confirm('Delete job?')) return;
+  const res = await fetch('api.php?action=delete_job', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job_id:id, recruiter_id:user.id})});
+  const d = await res.json();
+  alert(d.message || (d.success ? 'Deleted' : 'Failed'));
+  loadJobs();
+}
+
+function logout(){ localStorage.removeItem('studfind_user'); location.href='index.html' }
+loadJobs();
+</script>
+</body></html>
