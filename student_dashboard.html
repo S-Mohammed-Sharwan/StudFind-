@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Dashboard — StudFind</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+         :root {
+            --bg: #f6f7fb;
+            --bg-soft: #eef2fb;
+            --card: #ffffff;
+            --text: #0f1f2e;
+            --muted: #6b7a8c;
+            --brand-1: #4f86ff;
+            --brand-2: #2368c8;
+            --accent: #06b6d4;
+            --shadow-xl: 0 24px 60px rgba(19, 56, 74, .16);
+            --shadow-md: 0 12px 28px rgba(19, 56, 74, .1);
+            --radius: 16px
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        html,
+        body {
+            height: 100%
+        }
+        
+        body {
+            margin: 0;
+            font-family: Inter, system-ui;
+            color: var(--text);
+            background: linear-gradient(180deg, var(--bg-soft), var(--bg));
+        }
+        /* header */
+        
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, .85);
+            border-bottom: 1px solid rgba(16, 42, 67, .08);
+            backdrop-filter: blur(10px)
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: .3px
+        }
+        
+        .logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, var(--brand-1), var(--brand-2));
+            box-shadow: var(--shadow-md)
+        }
+        
+        .btn {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(16, 42, 67, .1);
+            background: #f1f4ff;
+            cursor: pointer;
+            font-weight: 600
+        }
+        
+        .btn-primary {
+            background: linear-gradient(180deg, var(--brand-1), var(--brand-2));
+            border: none;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(35, 104, 200, .28)
+        }
+        /* layout */
+        
+        .container {
+            max-width: 1100px;
+            margin: 18px auto 60px;
+            padding: 0 20px
+        }
+        /* welcome card */
+        
+        .card {
+            background: #fff;
+            padding: 18px;
+            border-radius: var(--radius);
+            border: 1px solid rgba(16, 42, 67, .08);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 18px
+        }
+        
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px
+        }
+        
+        .muted {
+            color: var(--muted)
+        }
+        /* tabs */
+        
+        .tabbar {
+            position: sticky;
+            top: 62px;
+            z-index: 19;
+            display: flex;
+            gap: 12px;
+            padding: 8px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .6);
+            border: 1px solid rgba(16, 42, 67, .08);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-md)
+        }
+        
+        .tab {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(16, 42, 67, .08);
+            background: #fff;
+            cursor: pointer;
+            font-weight: 700;
+            transition: .15s
+        }
+        
+        .tab svg {
+            width: 22px;
+            height: 22px;
+            opacity: .9
+        }
+        
+        .tab:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md)
+        }
+        
+        .tab.active {
+            background: linear-gradient(180deg, #f8fbff, #eef5ff);
+            border-color: #cfe0ff;
+            box-shadow: inset 0 0 0 1px #d8e6ff
+        }
+        
+        .panels {
+            margin-top: 14px
+        }
+        
+        .panel {
+            display: none
+        }
+        
+        .panel.active {
+            display: block
+        }
+        /* inputs */
+        
+        .input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #f8faff;
+            border: 1px solid rgba(16, 42, 67, .12);
+            border-radius: 12px
+        }
+        
+        .input input {
+            border: 0;
+            background: transparent;
+            flex: 1;
+            outline: none
+        }
+        /* jobs list */
+        
+        #jobs {
+            display: block
+        }
+        
+        .job {
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 14px;
+            background: #fff;
+            border: 1px solid rgba(16, 42, 67, .12);
+            margin-bottom: 12px;
+            transition: .15s
+        }
+        
+        .job:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md)
+        }
+        
+        .salary {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 10px;
+            background: #eaf1ff;
+            border-radius: 999px;
+            border: 1px solid #cfe0ff;
+            color: #1e4fbf;
+            font-weight: 700;
+            font-size: 13px
+        }
+        /* profile grid */
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px
+        }
+        
+        @media (max-width:720px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+        /* sticky save bar */
+        
+        .savebar {
+            position: sticky;
+            bottom: 10px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding: 10px;
+            background: rgba(255, 255, 255, .75);
+            border: 1px solid rgba(16, 42, 67, .08);
+            backdrop-filter: blur(8px);
+            border-radius: 14px;
+            box-shadow: var(--shadow-md);
+            margin-top: 10px
+        }
+        /* modal */
+        
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999
+        }
+        
+        .modal {
+            width: min(650px, 92vw);
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid rgba(16, 42, 67, .12);
+            box-shadow: var(--shadow-xl);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: .2s
+        }
+        
+        .modal-backdrop.show .modal {
+            opacity: 1;
+            transform: translateY(0)
+        }
+        
+        .modal-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(16, 42, 67, .1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+        
+        .modal-body {
+            padding: 16px
+        }
+        
+        .modal-actions {
+            padding: 16px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end
+        }
+    </style>
+</head>
+
+<body>
+    <!-- header -->
+    <div class="header">
+        <div class="brand">
+            <div class="logo"></div> STUDFIND — Student</div>
+        <button class="btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="container">
+        <!-- welcome -->
+        <div class="card">
+            <div class="title">Welcome</div>
+            <div class="muted" id="welcome-meta"></div>
+        </div>
+
+        <!-- tabs -->
+        <div class="tabbar">
+            <button class="tab active" id="tab-jobs" aria-controls="panel-jobs">
+        <!-- briefcase icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 6h4a2 2 0 0 1 2 2v2h-8V8a2 2 0 0 1 2-2Z"></path>
+          <path d="M4 10h16a2 2 0 0 1 2 2v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-5a2 2 0 0 1 2-2Z"></path>
+          <path d="M12 13v2"></path>
+        </svg>
+        Jobs
+      </button>
+            <button class="tab" id="tab-profile" aria-controls="panel-profile">
+        <!-- user icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21a8 8 0 1 0-16 0"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        Profile
+      </button>
+        </div>
+
+        <!-- panels -->
+        <div class="panels">
+            <!-- JOBS PANEL -->
+            <section class="panel active" id="panel-jobs" role="region" aria-labelledby="tab-jobs">
+                <div class="card">
+                    <div class="title">Available Jobs</div>
+                    <div style="display:flex; gap:10px; margin-bottom:10px;">
+                        <div class="input" style="flex:1;">
+                            <input id="search" placeholder="Search title, company, location..." />
+                        </div>
+                        <button class="btn" id="clearSearch">Clear</button>
+                    </div>
+                    <div id="jobs"></div>
+                    <div id="jobs-empty" class="muted" style="display:none;">No jobs found</div>
+                </div>
+            </section>
+
+            <!-- PROFILE PANEL -->
+            <section class="panel" id="panel-profile" role="region" aria-labelledby="tab-profile">
+                <div class="card">
+                    <div class="title">My Profile</div>
+                    <div class="grid">
+                        <div class="input"><input id="p_name" placeholder="Full Name"></div>
+                        <div class="input"><input id="p_phone" placeholder="Phone Number"></div>
+                        <div class="input"><input id="p_college" placeholder="College Name"></div>
+                        <div class="input"><input id="p_degree" placeholder="Degree (e.g., B.Tech)"></div>
+                        <div class="input"><input id="p_year" placeholder="Year of Study"></div>
+                        <div class="input"><input id="p_skills" placeholder="Skills (comma separated)"></div>
+                    </div>
+                    <div style="height:10px"></div>
+                    <div class="input"><input id="p_about" placeholder="Short About You"></div>
+
+                    <!-- sticky save bar -->
+                    <div class="savebar">
+                        <button class="btn" onclick="loadProfile()">Reset</button>
+                        <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-backdrop" id="jobModal" aria-modal="true" role="dialog">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="title">Job Details</div>
+                <button class="btn" id="modalClose">Close</button>
+            </div>
+            <div class="modal-body" id="modalContent"></div>
+            <div class="modal-actions">
+                <button class="btn" id="modalCancel">Cancel</button>
+                <button class="btn btn-primary" id="modalApply">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* utils */
+        function escapeHTML(s) {
+            s = (s == null) ? '' : String(s);
+            return s.replace(/[&<>"']/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[m]))
+        }
+
+        /* auth */
+        const user = JSON.parse(localStorage.getItem('studfind_user') || 'null');
+        if (!user || user.type !== 'student') {
+            location.href = 'student_login.html';
+        }
+        document.getElementById('welcome-meta').innerHTML = `Name: ${escapeHTML(user.name||'')} • Email: ${escapeHTML(user.email)}`;
+
+        /* tabs */
+        const tabs = [{
+            btn: document.getElementById('tab-jobs'),
+            panel: document.getElementById('panel-jobs')
+        }, {
+            btn: document.getElementById('tab-profile'),
+            panel: document.getElementById('panel-profile')
+        }];
+
+        function activateTab(i) {
+            tabs.forEach((t, idx) => {
+                t.btn.classList.toggle('active', idx === i);
+                t.panel.classList.toggle('active', idx === i);
+            });
+            // remember last tab (optional)
+            localStorage.setItem('studfind_last_tab', String(i));
+        }
+        // default: Jobs
+        const savedTab = Number(localStorage.getItem('studfind_last_tab'));
+        activateTab(Number.isInteger(savedTab) && (savedTab === 1) ? 1 : 0);
+        tabs.forEach((t, idx) => t.btn.addEventListener('click', () => activateTab(idx)));
+
+        /* -------- Jobs -------- */
+        let JOBS = [];
+        let currentJobId = null;
+        async function loadJobs() {
+            try {
+                const res = await fetch('api.php?action=get_jobs');
+                const data = await res.json();
+                JOBS = (data.success && Array.isArray(data.jobs)) ? data.jobs : [];
+                renderJobs(JOBS);
+                document.getElementById('jobs-empty').style.display = JOBS.length ? 'none' : 'block';
+            } catch (e) {
+                console.error(e);
+                const empty = document.getElementById('jobs-empty');
+                empty.textContent = 'Error loading jobs';
+                empty.style.display = 'block';
+            }
+        }
+
+        function renderJobs(list) {
+            const wrap = document.getElementById('jobs');
+            wrap.innerHTML = '';
+            if (!list.length) return;
+            list.forEach(j => {
+                const el = document.createElement('div');
+                el.className = 'job';
+                const salary = j.salary ? escapeHTML(j.salary) : 'Not specified';
+                el.innerHTML = `
+          <div>
+            <strong>${escapeHTML(j.title)}</strong>
+            <div class="muted">${escapeHTML(j.company)} • ${escapeHTML(j.location||'Remote')}</div>
+            <div class="salary">${salary}</div>
+          </div>
+          <button class="btn" onclick="view(${j.id})">View</button>`;
+                wrap.appendChild(el);
+            });
+        }
+        const search = document.getElementById('search');
+        if (search) {
+            search.addEventListener('input', () => {
+                const q = (search.value || '').toLowerCase();
+                const list = JOBS.filter(j => (j.title || '').toLowerCase().includes(q) || (j.company || '').toLowerCase().includes(q) || (j.location || '').toLowerCase().includes(q));
+                renderJobs(list);
+                document.getElementById('jobs-empty').style.display = list.length ? 'none' : 'block';
+            });
+            document.getElementById('clearSearch').onclick = () => {
+                search.value = '';
+                renderJobs(JOBS);
+                search.focus();
+            };
+        }
+
+        /* modal */
+        const modal = document.getElementById('jobModal');
+        const modalContent = document.getElementById('modalContent');
+        const modalClose = document.getElementById('modalClose');
+        const modalCancel = document.getElementById('modalCancel');
+        const modalApply = document.getElementById('modalApply');
+
+        function openModal() {
+            modal.classList.add('show');
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            modal.classList.remove('show');
+            modal.style.display = 'none';
+        }
+        modalClose.onclick = closeModal;
+        modalCancel.onclick = closeModal;
+        modal.addEventListener('click', e => {
+            if (e.target === modal) closeModal();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        function view(id) {
+            currentJobId = id;
+            fetch('api.php?action=get_job&id=' + id).then(r => r.json()).then(d => {
+                if (!d.success) {
+                    alert('Job not found');
+                    return;
+                }
+                const job = d.job || {};
+                const salary = job.salary ? escapeHTML(job.salary) : 'Not specified';
+                modalContent.innerHTML = `
+          <h3 style="margin:0 0 6px 0">${escapeHTML(job.title)}</h3>
+          <div class="muted">${escapeHTML(job.company)} • ${escapeHTML(job.location||'Remote')}</div>
+          <p style="margin:12px 0 0 0; line-height:1.7">${escapeHTML(job.description||'No description')}</p>
+          <div class="muted" style="margin-top:12px"><strong>Salary:</strong> <span class="salary">${salary}</span></div>`;
+                openModal();
+            }).catch(e => {
+                console.error(e);
+                alert('Failed to load job details');
+            });
+        }
+        window.view = view;
+
+        modalApply.addEventListener('click', async() => {
+            if (!currentJobId) {
+                alert('No job selected');
+                return;
+            }
+            try {
+                const res = await fetch('api.php?action=apply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        job_id: currentJobId,
+                        student_id: user.id
+                    })
+                });
+                const data = await res.json();
+                alert(data.message || (data.success ? 'Applied' : 'Failed'));
+                if (data.success) closeModal();
+            } catch (e) {
+                console.error(e);
+                alert('Failed to submit application');
+            }
+        });
+
+        /* -------- Profile -------- */
+        async function loadProfile() {
+            try {
+                const res = await fetch('api.php?action=get_profile&id=' + user.id);
+                const data = await res.json();
+                if (data.success) {
+                    const s = data.student;
+                    p_name.value = s.name || '';
+                    p_phone.value = s.phone || '';
+                    p_college.value = s.college || '';
+                    p_degree.value = s.degree || '';
+                    p_year.value = s.year || '';
+                    p_skills.value = s.skills || '';
+                    p_about.value = s.about || '';
+                    document.getElementById('welcome-meta').innerHTML = `Name: ${escapeHTML(s.name||user.name||'')} • Email: ${escapeHTML(user.email)}`;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        async function saveProfile() {
+            const payload = {
+                id: user.id,
+                name: p_name.value.trim(),
+                phone: p_phone.value.trim(),
+                college: p_college.value.trim(),
+                degree: p_degree.value.trim(),
+                year: p_year.value.trim(),
+                skills: p_skills.value.trim(),
+                about: p_about.value.trim()
+            };
+            try {
+                const res = await fetch('api.php?action=update_profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                alert(data.message || (data.success ? 'Saved' : 'Failed'));
+                if (data.success) {
+                    user.name = payload.name || user.name;
+                    localStorage.setItem('studfind_user', JSON.stringify(user));
+                }
+            } catch (e) {
+                console.error(e);
+                alert('Error saving');
+            }
+        }
+        window.saveProfile = saveProfile;
+
+        function logout() {
+            localStorage.removeItem('studfind_user');
+            location.href = 'index.html';
+        }
+
+        /* go */
+        loadJobs();
+        loadProfile();
+    </script>
+</body>
+
+</html>

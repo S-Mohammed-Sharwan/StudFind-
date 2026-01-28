@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport"content="width=device-width,initial-scale=1">
+<title>Student Login — StudFind</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f8;--card-bg:#fff;--navy:#13384a;--blue:#2f80ed;--input-border:#e6ecf0}
+body{margin:0;font-family:Inter,system-ui;background:linear-gradient(#fbfcfd,#f6f7f8);color:var(--navy);display:flex;align-items:center;justify-content:center;height:100vh}
+.card{width:min(420px,96%);background:var(--card-bg);border-radius:14px;box-shadow:0 10px 30px rgba(19,56,74,0.06);padding:40px 36px}
+.brand{font-family:Montserrat;font-weight:800;font-size:28px;margin-bottom:12px}
+h1{font-family:Montserrat;font-size:28px;margin:0 0 8px}
+p.subtitle{color:#9aa9b6;margin-bottom:18px}
+label{display:block;font-weight:600;text-align:left;font-size:15px;margin-top:10px}
+input{width:100%;border:1px solid var(--input-border);border-radius:10px;padding:12px 14px;font-size:15px}
+button{background:linear-gradient(180deg,var(--blue),#2368c8);color:#fff;font-size:17px;font-weight:600;border:none;border-radius:10px;padding:14px 0;cursor:pointer;margin-top:8px}
+.small{font-size:14px;color:#9aa9b6;margin-top:10px}
+</style>
+</head><body>
+<div class="card">
+  <div class="brand">STUDFIND</div>
+  <h1>Welcome Back</h1>
+  <p class="subtitle">Student login</p>
+  <form id="login">
+    <label>Email<input id="email" type="email" required></label>
+    <label>Password<input id="password" type="password" required></label>
+    <div style="text-align:right;margin-top:6px"><a href="#">Forgot?</a></div>
+    <button type="submit">Log In</button>
+  </form>
+  <div class="small">Don't have an account? <a href="student_signup.html">Sign up</a></div>
+</div>
+<script>
+document.getElementById('login').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const res = await fetch('api.php?action=login_student', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({email,password})
+  });
+  const data = await res.json();
+  if(!data.success){ alert(data.message||'Login failed'); return; }
+  localStorage.setItem('studfind_user', JSON.stringify({id:data.user.id,type:'student',name:data.user.name,email:data.user.email}));
+  location.href = 'student_dashboard.html';
+});
+</script>
+</body></html>

@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport"content="width=device-width,initial-scale=1">
+<title>Recruiter Signup — StudFind</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* reuse compact styles */
+:root{--card-bg:#fff;--navy:#13384a;--blue:#2f80ed;--input-border:#e6ecf0}
+body{margin:0;font-family:Inter,system-ui;background:linear-gradient(#fbfcfd,#f6f7f8);display:flex;align-items:center;justify-content:center;height:100vh;color:var(--navy)}
+.card{width:min(520px,96%);background:var(--card-bg);padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(19,56,74,0.06)}
+label{display:block;margin-top:10px;font-weight:600}
+input,textarea{width:100%;padding:10px;border:1px solid var(--input-border);border-radius:10px}
+button{margin-top:12px;width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(180deg,var(--blue),#2368c8);color:#fff;font-weight:700}
+.small{font-size:13px;color:#9aa9b6;margin-top:8px}
+</style>
+</head><body>
+<div class="card">
+  <div class="brand" style="font-weight:800;font-size:20px;margin-bottom:6px">STUDFIND</div>
+  <h1>Create Recruiter Account</h1>
+  <form id="rform">
+    <label>Company name<input id="company" required></label>
+    <label>Contact person<input id="name" required></label>
+    <label>Email<input id="email" type="email" required></label>
+    <label>Password<input id="password" type="password" required minlength="6"></label>
+    <label>Website (optional)<input id="website" type="url"></label>
+    <label>Location<input id="location" placeholder="City or Remote"></label>
+    <button type="submit">Create account</button>
+    <div class="small">After signup you can post jobs and edit company settings.</div>
+  </form>
+  <div style="margin-top:10px;font-size:14px">Already have account? <a href="recruiter_login.html">Login</a></div>
+</div>
+
+<script>
+document.getElementById('rform').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const payload = {
+    company:document.getElementById('company').value.trim(),
+    name:document.getElementById('name').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    password:document.getElementById('password').value,
+    website:document.getElementById('website').value.trim(),
+    location:document.getElementById('location').value.trim()
+  };
+  const res = await fetch('api.php?action=register_recruiter', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if(!data.success){ alert(data.message||'Failed'); return; }
+  localStorage.setItem('studfind_user', JSON.stringify({id:data.user.id,type:'recruiter',name:data.user.company,email:data.user.email}));
+  location.href = 'recruiter_dashboard.html';
+});
+</script>
+</body></html>

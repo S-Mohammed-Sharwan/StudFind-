@@ -1,0 +1,250 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student Signup — StudFind</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+         :root {
+            --bg: #f6f7f8;
+            --card-bg: #fff;
+            --muted: #9aa9b6;
+            --navy: #13384a;
+            --blue: #2f80ed;
+            --input-border: #e6ecf0;
+            --radius: 10px;
+        }
+        
+        body {
+            margin: 0;
+            font-family: Inter, system-ui;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(#fbfcfd, #f6f7f8);
+            color: var(--navy);
+        }
+        
+        .card {
+            width: min(450px, 96%);
+            background: var(--card-bg);
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(19, 56, 74, 0.06)
+        }
+        
+        h1 {
+            font-family: Montserrat;
+            font-size: 22px;
+            margin: 0 0 8px
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 12px 0 6px
+        }
+        
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            background: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+        
+        textarea {
+            height: 80px;
+            resize: none;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(180deg, var(--blue), #2368c8);
+            color: #fff;
+            font-weight: 700;
+            margin-top: 14px;
+            cursor: pointer;
+        }
+        
+        .small {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 8px
+        }
+        
+        .error {
+            color: #b00020;
+            font-size: 13px;
+            margin-top: 6px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <div style="font-weight:800;font-size:20px;margin-bottom:6px">STUDFIND</div>
+        <h1>Create Student Account</h1>
+
+        <form id="signup">
+
+            <label>Full Name
+      <input id="name" required>
+    </label>
+
+            <label>Email
+      <input id="email" type="email" required>
+    </label>
+
+            <label>Password
+      <input id="password" type="password" required minlength="6">
+    </label>
+
+
+
+            <label>Phone Number
+      <input id="phone" required>
+    </label>
+
+            <label>College
+      <input id="college" required>
+    </label>
+
+            <label>Degree
+      <input id="degree" placeholder="e.g., BCA, B.Tech, BSc" required>
+    </label>
+
+            <label>Year of Study
+      <input id="year" placeholder="e.g., 1st Year" required>
+    </label>
+
+            <label>Skills (comma separated)
+      <input id="skills" placeholder="HTML, CSS, JavaScript">
+    </label>
+
+            <label>About
+      <textarea id="about" placeholder="Short introduction about you..."></textarea>
+    </label>
+
+            <label>Date of Birth
+      <input id="dob" type="date" required>
+    </label>
+
+            <div class="error" id="err"></div>
+
+            <button type="submit">Sign up</button>
+
+            <div class="small">Age must be between 17–25 years to create an account.</div>
+
+            <div style="margin-top:10px;font-size:14px">
+                Already have account?
+                <a href="student_login.html">Login</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('signup').addEventListener('submit', async e => {
+            e.preventDefault();
+
+            const name = nameEl.value.trim();
+            const email = emailEl.value.trim();
+            const password = passwordEl.value;
+            const dob = dobEl.value;
+
+            const phone = phoneEl.value.trim();
+            const college = collegeEl.value.trim();
+            const degree = degreeEl.value.trim();
+            const year = yearEl.value.trim();
+            const skills = skillsEl.value.trim();
+            const about = aboutEl.value.trim();
+
+            const err = document.getElementById('err');
+            err.textContent = '';
+
+            if (!dob) {
+                err.textContent = 'Please enter date of birth.';
+                return;
+            }
+
+            const age = calcAge(dob);
+            if (age < 17 || age > 25) {
+                err.textContent = 'Only students aged 17–25 can sign up. Your age: ' + age;
+                return;
+            }
+
+            // API request
+            const res = await fetch('api.php?action=register_student', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name,
+                    email,
+                    password,
+                    dob,
+                    phone,
+                    college,
+                    degree,
+                    year,
+                    skills,
+                    about
+                })
+            });
+
+            const data = await res.json();
+            if (!data.success) {
+                err.textContent = data.message || 'Signup failed';
+                return;
+            }
+
+            // auto-login
+            localStorage.setItem('studfind_user', JSON.stringify({
+                id: data.student.id,
+                type: 'student',
+                name: data.student.name,
+                email: data.student.email
+            }));
+
+            location.href = 'student_dashboard.html';
+        });
+
+        // age calculation
+        function calcAge(dob) {
+            const [y, m, d] = dob.split('-').map(Number);
+            const today = new Date();
+            let age = today.getFullYear() - y;
+            if (today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d)) {
+                age--;
+            }
+            return age;
+        }
+
+        // quick refs
+        const nameEl = document.getElementById('name');
+        const emailEl = document.getElementById('email');
+        const passwordEl = document.getElementById('password');
+        const dobEl = document.getElementById('dob');
+        const phoneEl = document.getElementById('phone');
+        const collegeEl = document.getElementById('college');
+        const degreeEl = document.getElementById('degree');
+        const yearEl = document.getElementById('year');
+        const skillsEl = document.getElementById('skills');
+        const aboutEl = document.getElementById('about');
+    </script>
+
+</body>
+
+</html>

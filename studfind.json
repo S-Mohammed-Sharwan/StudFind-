@@ -1,0 +1,41 @@
+{
+  "jobs": [
+    {
+      "id": "176288548313",
+      "title": "theatre staff",
+      "company": "xyz",
+      "recruiter_id": "1762885434390",
+      "location": "manipal",
+      "salary": "15,000",
+      "description": "student can apply below 25",
+      "created_at": "2025-11-11T19:24:43+01:00"
+    }
+  ],
+
+  "recruiters": [
+    {
+      "id": "1762885434390",
+      "company": "xyz",
+      "email": "mohammedsharwan@gmail.com",
+      "location": "udupi"
+    }
+  ],
+
+  "students": [
+    {
+      "id": "1762885319560",
+      "name": "Mohammed Sharwan",
+      "email": "www.mohammedsharwan@gmail.com",
+      "dob": "2005-12-06"
+    }
+  ],
+
+  "applications": [
+    {
+      "id": "176288552330",
+      "job_id": "176288548313",
+      "student_id": "1762885319560",
+      "applied_at": "2025-11-11T19:25:23+01:00"
+    }
+  ]
+}

@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recruiter Dashboard — StudFind</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+         :root {
+            --bg: #f6f7fb;
+            --bg-soft: #eef2fb;
+            --card: #fff;
+            --text: #102a43;
+            --muted: #6b7a8c;
+            --brand-1: #4f86ff;
+            --brand-2: #2368c8;
+            --shadow-xl: 0 24px 60px rgba(19, 56, 74, .16);
+            --shadow-md: 0 12px 28px rgba(19, 56, 74, .10);
+            --radius: 16px
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        html,
+        body {
+            height: 100%
+        }
+        
+        body {
+            margin: 0;
+            font-family: Inter, system-ui;
+            background: linear-gradient(180deg, var(--bg-soft), var(--bg));
+            color: var(--text)
+        }
+        
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, .85);
+            border-bottom: 1px solid rgba(16, 42, 67, .08);
+            backdrop-filter: blur(10px)
+        }
+        
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800
+        }
+        
+        .logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, var(--brand-1), var(--brand-2));
+            box-shadow: var(--shadow-md)
+        }
+        
+        .wrap {
+            max-width: 1200px;
+            margin: 22px auto;
+            padding: 0 18px
+        }
+        
+        .layout {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 18px
+        }
+        
+        .card {
+            background: #fff;
+            border: 1px solid rgba(16, 42, 67, .08);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            padding: 16px
+        }
+        
+        .title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 10px
+        }
+        
+        .muted {
+            color: var(--muted)
+        }
+        
+        .divider {
+            height: 1px;
+            background: rgba(16, 42, 67, .08);
+            margin: 12px 0
+        }
+        
+        .btn {
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(16, 42, 67, .1);
+            background: #f1f4ff;
+            cursor: pointer;
+            font-weight: 600
+        }
+        
+        .btn-primary {
+            background: linear-gradient(180deg, #4f86ff, #2368c8);
+            color: #fff;
+            border: none;
+            box-shadow: 0 8px 24px rgba(35, 104, 200, .28)
+        }
+        
+        .btn-compact {
+            padding: 6px 12px;
+            border-radius: 10px
+        }
+        
+        .input {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: #f8faff;
+            border: 1px solid rgba(16, 42, 67, .12);
+            border-radius: 12px
+        }
+        
+        .input input {
+            border: 0;
+            background: transparent;
+            outline: none;
+            flex: 1
+        }
+        
+        .field {
+            display: grid;
+            grid-template-columns: 120px 1fr;
+            gap: 8px;
+            align-items: center;
+            margin: 8px 0
+        }
+        
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(16, 42, 67, .12);
+            border-radius: 10px;
+            background: #fff;
+            font: inherit;
+            color: inherit
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical
+        }
+        
+        .post {
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(16, 42, 67, .12);
+            border-radius: 14px;
+            margin-bottom: 10px;
+            background: #fff;
+            transition: .15s
+        }
+        
+        .post:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md)
+        }
+        
+        .meta {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px
+        }
+        
+        .salary {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 10px;
+            background: #eaf1ff;
+            border-radius: 999px;
+            border: 1px solid #cfe0ff;
+            color: #1e4fbf;
+            font-weight: 700;
+            font-size: 13px
+        }
+        
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 60;
+            opacity: 0;
+            transition: background .18s ease, opacity .18s ease
+        }
+        
+        .modal {
+            width: min(720px, 92vw);
+            background: #fff;
+            color: var(--text);
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid rgba(16, 42, 67, .12);
+            opacity: 0;
+            transform: translateY(12px) scale(.96);
+            transition: transform .2s cubic-bezier(.2, .8, .2, 1), opacity .18s ease
+        }
+        
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(16, 42, 67, .08)
+        }
+        
+        .modal-body {
+            padding: 16px
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            padding: 0 16px 16px;
+            justify-content: flex-end
+        }
+        
+        .modal-backdrop.show {
+            display: flex;
+            background: rgba(0, 0, 0, .38);
+            opacity: 1
+        }
+        
+        .modal-backdrop.show .modal {
+            transform: translateY(0) scale(1);
+            opacity: 1
+        }
+        
+        .toast {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            display: grid;
+            gap: 10px;
+            width: min(380px, 90vw);
+            z-index: 80
+        }
+        
+        .toast .item {
+            background: #fff;
+            border: 1px solid rgba(16, 42, 67, .12);
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow-md)
+        }
+        
+        .app-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto
+        }
+        
+        .app-table th,
+        .app-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(16, 42, 67, .08);
+            vertical-align: middle;
+            text-align: left
+        }
+        
+        .app-table th {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--muted)
+        }
+        
+        .app-table td.actions {
+            text-align: right;
+            white-space: nowrap
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="brand">
+            <div class="logo"></div> STUDFIND — Recruiter</div>
+        <button class="btn" onclick="logout()">Logout</button>
+    </header>
+
+    <main class="wrap">
+        <div class="layout">
+            <!-- LEFT -->
+            <section class="card">
+                <div class="title">Company</div>
+                <div id="companyName" style="font-weight:800">—</div>
+                <div class="meta" id="companyEmail">—</div>
+                <div class="divider"></div>
+                <div class="field">
+                    <div class="muted">Website</div><input id="companyWebsite" placeholder="https://"></div>
+                <div class="field">
+                    <div class="muted">Location</div><input id="companyLocation" placeholder="City"></div>
+                <div class="field">
+                    <div class="muted">Industry</div><input id="companyIndustry" placeholder="e.g., IT Services"></div>
+                <div class="field">
+                    <div class="muted">Size</div><input id="companySize" placeholder="e.g., 11–50"></div>
+                <div style="display:flex;gap:10px;margin-top:8px">
+                    <button class="btn" id="saveCompany">Save</button>
+                    <button class="btn btn-primary" id="openPostModal">Post new role</button>
+                </div>
+            </section>
+
+            <!-- RIGHT -->
+            <section class="card">
+                <div class="title" style="display:flex;justify-content:space-between;align-items:center">
+                    <span>Your Posts</span>
+                    <div class="input" style="min-width:260px"><input id="search" placeholder="Search title, location…"></div>
+                </div>
+                <div id="posts"></div>
+                <div class="divider"></div>
+                <div id="postDetail">
+                    <div class="muted">Select a post to see details and applicants.</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Applicant Modal -->
+    <div class="modal-backdrop" id="appModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="title">Applicant</div>
+                <button class="btn" id="appClose">Close</button>
+            </div>
+            <div class="modal-body" id="appBody"></div>
+            <div class="modal-actions">
+                <button class="btn" id="appCancel">Close</button>
+                <button class="btn btn-primary" id="appEmail">Email</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Modal -->
+    <div class="modal-backdrop" id="postModal" role="dialog" aria-modal="true">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="title">Post a New Role</div>
+                <button class="btn" id="postClose">Cancel</button>
+            </div>
+            <div class="modal-body">
+                <form id="jobForm">
+                    <div class="field"><label class="muted">Job Title *</label><input id="title" required placeholder="e.g., Frontend Intern"></div>
+                    <div class="field"><label class="muted">Location</label><input id="location" placeholder="e.g., Mangaluru or Remote"></div>
+                    <div class="field"><label class="muted">Salary / Stipend</label><input id="salary" placeholder="e.g., ₹10,000 / month"></div>
+                    <div class="field"><label class="muted">Type</label>
+                        <select id="type"><option value="">Select</option><option>Internship</option><option>Part-time</option><option>Full-time</option><option>Contract</option></select>
+                    </div>
+                    <div class="field"><label class="muted">Duration</label><input id="duration" placeholder="e.g., 3 months"></div>
+                    <div class="field"><label class="muted">Description *</label><textarea id="description" required placeholder="Role summary, responsibilities, required skills..."></textarea></div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button class="btn" id="postCancel">Cancel</button>
+                <button class="btn btn-primary" id="postPublish">Publish</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function escapeHTML(s) {
+            s = (s == null) ? '' : String(s);
+            return s.replace(/[&<>"']/g, m => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[m]));
+        }
+
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function toast(msg) {
+            const box = $('toast');
+            const el = document.createElement('div');
+            el.className = 'item';
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(6px)'
+            }, 2200);
+            setTimeout(() => {
+                el.remove()
+            }, 2800);
+        }
+
+        // ---- auth ----
+        let user = JSON.parse(localStorage.getItem('studfind_user') || 'null');
+        if (!user || user.type !== 'recruiter') {
+            location.href = 'recruiter_login.html';
+        }
+        $('companyName').textContent = user.name || '—';
+        $('companyEmail').textContent = user.email || '—';
+
+        // ---- company save ----
+        $('saveCompany').onclick = async() => {
+            const payload = {
+                company: $('companyName').textContent.trim(),
+                website: $('companyWebsite').value.trim(),
+                location: $('companyLocation').value.trim(),
+                industry: $('companyIndustry').value.trim(),
+                size: $('companySize').value.trim(),
+                recruiter_id: user.id
+            };
+            try {
+                const r = await fetch('api.php?action=update_recruiter', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const d = await r.json();
+                toast(d.message || (d.success ? 'Updated' : 'Failed'));
+                if (d.success) {
+                    user.website = payload.website;
+                    user.location = payload.location;
+                    user.industry = payload.industry;
+                    user.size = payload.size;
+                    localStorage.setItem('studfind_user', JSON.stringify(user));
+                }
+            } catch (e) {
+                toast('Update failed');
+            }
+        };
+
+        // ---- posts ----
+        let POSTS = [];
+        async function loadPosts() {
+            try {
+                const r = await fetch('api.php?action=get_jobs&by_recruiter=' + encodeURIComponent(user.id));
+                const d = await r.json();
+                if (!d.success || !Array.isArray(d.jobs) || !d.jobs.length) {
+                    $('posts').innerHTML = '<div class="muted">No posts yet.</div>';
+                    return;
+                }
+                POSTS = d.jobs.slice().reverse();
+                renderPosts(POSTS);
+            } catch (e) {
+                $('posts').innerHTML = '<div class="muted">Error loading posts.</div>';
+            }
+        }
+
+        function renderPosts(list) {
+            const box = $('posts');
+            box.innerHTML = '';
+            if (!list.length) {
+                box.innerHTML = '<div class="muted">No posts match.</div>';
+                return;
+            }
+            list.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'post';
+                const salary = p.salary ? escapeHTML(p.salary) : 'Not specified';
+                el.innerHTML = `
+      <div>
+        <div style="font-weight:700">${escapeHTML(p.title||'Untitled')}</div>
+        <div class="meta">${escapeHTML(p.location||'Remote')}</div>
+        <div class="salary">${salary}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn view-post" data-id="${p.id}">View</button>
+        <button class="btn del-post" data-id="${p.id}">Delete</button>
+      </div>`;
+                box.appendChild(el);
+            });
+        }
+        $('posts').addEventListener('click', e => {
+            const t = e.target,
+                id = t.getAttribute('data-id');
+            if (t.classList.contains('view-post')) viewPost(parseInt(id, 10));
+            if (t.classList.contains('del-post')) deleteJob(parseInt(id, 10));
+        });
+        $('search').addEventListener('input', () => {
+            const q = ($('search').value || '').toLowerCase();
+            renderPosts(POSTS.filter(p => (p.title || '').toLowerCase().includes(q) || (p.location || '').toLowerCase().includes(q)));
+        });
+
+        // ---- post detail + applicants ----
+        function viewPost(id) {
+            let job = (POSTS || []).find(j => j.id === id) || {};
+            fetch('api.php?action=get_job&id=' + id).then(r => r.json()).then(d => {
+                if (d.success && d.job) job = d.job;
+            }).finally(() => {
+                const salary = job.salary ? escapeHTML(job.salary) : 'Not specified';
+                $('postDetail').innerHTML = `
+      <div class="title" style="margin:0">${escapeHTML(job.title||'Untitled')}</div>
+      <div class="meta">${escapeHTML(job.location||'Remote')} • <span class="salary">${salary}</span></div>
+      <div class="divider"></div>
+      <div style="line-height:1.7">${escapeHTML(job.description||'No description')}</div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Applicants</strong><span class="muted" id="appCount">—</span>
+      </div>
+      <div id="appsWrap" style="margin-top:8px"></div>`;
+                loadApplicants(id);
+            });
+        }
+
+        async function loadApplicants(jobId) {
+            const wrap = $('appsWrap');
+            wrap.innerHTML = '<div class="muted">Loading…</div>';
+            try {
+                const r = await fetch('api.php?action=get_applications&job_id=' + encodeURIComponent(jobId));
+                const text = await r.text();
+                let d;
+                try {
+                    d = JSON.parse(text);
+                } catch (e) {
+                    wrap.innerHTML = '<div class="muted">Server error (not JSON): ' + escapeHTML(text.slice(0, 200)) + '</div>';
+                    $('appCount').textContent = '0';
+                    return;
+                }
+
+                if (!d.success) {
+                    wrap.innerHTML = '<div class="muted">' + escapeHTML(d.message || 'Failed to load applicants') + '</div>';
+                    $('appCount').textContent = '0';
+                    return;
+                }
+                const arr = d.apps || [];
+                if (!arr.length) {
+                    wrap.innerHTML = '<div class="muted">No applicants yet.</div>';
+                    $('appCount').textContent = '0';
+                    return;
+                }
+                $('appCount').textContent = arr.length;
+
+                const rows = arr.map(a => {
+                    const packed = btoa(unescape(encodeURIComponent(JSON.stringify(a))));
+                    const profile = [a.degree, a.year].filter(Boolean).join(' • ');
+                    return `<tr>
+        <td>${escapeHTML(a.name||'—')}</td>
+        <td>${escapeHTML(a.email||'—')}</td>
+        <td>${escapeHTML(profile||'—')}</td>
+        <td class="actions"><button class="btn btn-compact view-app" data-json="${packed}">View</button></td>
+      </tr>`;
+                }).join('');
+
+                wrap.innerHTML = `
+      <table class="app-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Profile</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+            } catch (e) {
+                wrap.innerHTML = '<div class="muted">Failed to load applicants (network).</div>';
+                $('appCount').textContent = '0';
+            }
+        }
+
+        // delegate "View"
+        document.addEventListener('click', e => {
+            const t = e.target;
+            if (t.classList && t.classList.contains('view-app')) {
+                const raw = t.getAttribute('data-json');
+                if (!raw) return;
+                const a = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                renderApplicantModal(a);
+            }
+        });
+
+        // ---- applicant modal ----
+        const appModal = $('appModal'),
+            appBody = $('appBody'),
+            appClose = $('appClose'),
+            appCancel = $('appCancel'),
+            appEmail = $('appEmail');
+
+        function openAppModal() {
+            appModal.classList.add('show');
+            appModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAppModal() {
+            appModal.classList.remove('show');
+            setTimeout(() => {
+                if (!appModal.classList.contains('show')) appModal.style.display = 'none';
+            }, 180);
+            document.body.style.overflow = 'auto';
+        }
+        appClose.onclick = closeAppModal;
+        appCancel.onclick = closeAppModal;
+        appModal.addEventListener('click', e => {
+            if (e.target === appModal) closeAppModal();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeAppModal();
+        });
+
+        function renderApplicantModal(a) {
+            const email = escapeHTML(a.email || '—');
+            appBody.innerHTML = `
+    <div style="display:grid;grid-template-columns:120px 1fr;gap:8px">
+      <div class="muted">Name</div><div><strong>${escapeHTML(a.name||'—')}</strong></div>
+      <div class="muted">Email</div><div>${email}</div>
+      <div class="muted">Phone</div><div>${escapeHTML(a.phone||'—')}</div>
+      <div class="muted">College</div><div>${escapeHTML(a.college||'—')}</div>
+      <div class="muted">Degree</div><div>${escapeHTML(a.degree||'—')}</div>
+      <div class="muted">Year</div><div>${escapeHTML(a.year||'—')}</div>
+      <div class="muted">Skills</div><div>${escapeHTML((a.skills||'').toString()||'—')}</div>
+      <div class="muted">About</div><div style="line-height:1.7">${escapeHTML(a.about||'—')}</div>
+    </div>`;
+            appEmail.onclick = () => {
+                if (email && email !== '—') location.href = 'mailto:' + email;
+            };
+            openAppModal();
+        }
+
+        // ---- post modal ----
+        const postModal = $('postModal'),
+            postClose = $('postClose'),
+            postCancel = $('postCancel'),
+            postPublish = $('postPublish');
+
+        function openPostModal() {
+            postModal.classList.add('show');
+            postModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePostModal() {
+            postModal.classList.remove('show');
+            setTimeout(() => {
+                if (!postModal.classList.contains('show')) postModal.style.display = 'none';
+            }, 180);
+            document.body.style.overflow = 'auto';
+        }
+        $('openPostModal').onclick = openPostModal;
+        postClose.onclick = postCancel.onclick = closePostModal;
+
+        postPublish.onclick = async() => {
+            const title = $('title').value.trim(),
+                desc = $('description').value.trim();
+            if (!title || !desc) {
+                toast('Please fill required fields');
+                return;
+            }
+            const payload = {
+                title,
+                location: $('location').value.trim(),
+                salary: $('salary').value.trim(),
+                type: $('type').value.trim(),
+                duration: $('duration').value.trim(),
+                description: desc,
+                recruiter_id: user.id
+            };
+            try {
+                const r = await fetch('api.php?action=post_job', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const d = await r.json();
+                if (d.success) {
+                    toast('Job posted!');
+                    closePostModal();
+                    $('jobForm').reset();
+                    loadPosts();
+                } else toast(d.message || 'Failed to post job');
+            } catch (e) {
+                toast('Network error while posting');
+            }
+        };
+
+        // delete
+        async function deleteJob(id) {
+            if (!confirm('Delete job?')) return;
+            try {
+                const r = await fetch('api.php?action=delete_job', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        job_id: id,
+                        recruiter_id: user.id
+                    })
+                });
+                const d = await r.json();
+                toast(d.message || (d.success ? 'Deleted' : 'Failed'));
+                if (d.success) {
+                    loadPosts();
+                    $('postDetail').innerHTML = '<div class="muted">Select a post to see details and applicants.</div>';
+                }
+            } catch (e) {
+                toast('Delete failed');
+            }
+        }
+        window.deleteJob = deleteJob;
+
+        function logout() {
+            localStorage.removeItem('studfind_user');
+            location.href = 'index.html';
+        }
+
+        // init
+        loadPosts();
+    </script>
+</body>
+
+</html>
